@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Guess Game 🎯</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #121212;
+      color: white;
+      margin-top: 50px;
+    }
+
+    h1 {
+      color: #00ccff;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 18px;
+      width: 100px;
+      text-align: center;
+      border-radius: 10px;
+      border: none;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin: 5px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .guess { background: #00cc66; color: white; }
+    .reset { background: orange; color: white; }
+
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+
+    .info {
+      margin: 10px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🎮 Guess Game PRO</h1>
+
+<div class="info">❤️ Lives: <span id="lives">5</span></div>
+<div class="info">⭐ Score: <span id="score">0</span></div>
+<div class="info">⏱️ Time: <span id="time">30</span></div>
+
+<input type="number" id="guessInput" placeholder="?" />
+
+<br>
+
+<button class="guess" onclick="check()">Guess</button>
+<button class="reset" onclick="reset()">Reset</button>
+
+<div id="result"></div>
+
+<script>
+let number = Math.floor(Math.random() * 50) + 1;
+let lives = 5;
+let score = 0;
+let time = 30;
+let timer;
+
+// Update UI
+function update() {
+  document.getElementById("lives").innerText = lives;
+  document.getElementById("score").innerText = score;
+  document.getElementById("time").innerText = time;
+}
+
+// Check guess
+function check() {
+  let guess = Number(document.getElementById("guessInput").value);
+
+  if (!guess) {
+    show("Enter number!", "yellow");
+    return;
+  }
+
+  if (guess === number) {
+    score += 10;
+    show("Correct 🎉", "#00ff99");
+    nextLevel();
+  } else {
+    lives--;
+    if (guess < number) {
+      show("Too Low ⬇️", "red");
+    } else {
+      show("Too High ⬆️", "red");
+    }
+
+    if (lives === 0) {
+      show("Game Over 💀", "red");
+      endGame();
+    }
+  }
+
+  update();
+}
+
+// Next level
+function nextLevel() {
+  number = Math.floor(Math.random() * (50 + score)) + 1;
+  time = 30;
+}
+
+// Timer
+function startTimer() {
+  timer = setInterval(() => {
+    time--;
+    update();
+
+    if (time <= 0) {
+      show("Time Up ⏰", "orange");
+      endGame();
+    }
+  }, 1000);
+}
+
+// Show message
+function show(msg, color) {
+  let res = document.getElementById("result");
+  res.innerText = msg;
+  res.style.color = color;
+}
+
+// End game + auto exit
+function endGame() {
+  clearInterval(timer);
+  show("Closing in 10 sec... ⏳", "white");
+
+  setTimeout(() => {
+    document.body.innerHTML = "<h1>Game Closed 👋</h1>";
+  }, 10000);
+}
+
+// Reset game
+function reset() {
+  lives = 5;
+  score = 0;
+  time = 30;
+  number = Math.floor(Math.random() * 50) + 1;
+  update();
+}
+
+// Start
+update();
+startTimer();
+</script>
+
+</body>
+</html>
